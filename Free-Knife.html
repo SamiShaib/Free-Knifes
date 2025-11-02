@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CS2 Style Prank — HELLO NOOBS</title>
+<style>
+  /* CS2-style dark HUD vibe (no logos) */
+  :root{
+    --bg:#05060a; --panel:#0f1724; --accent:#00b7ff; --accent2:#ff6b6b; --muted:#9aa6b2;
+    --glow:0 6px 30px rgba(0,183,255,0.08);
+    --glass: rgba(255,255,255,0.03);
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;color:#e6eef6;background:
+    radial-gradient(1200px 600px at 10% 20%, rgba(0,183,255,0.04), transparent 8%),
+    radial-gradient(800px 400px at 85% 80%, rgba(255,107,107,0.03), transparent 6%),
+    var(--bg); overflow:hidden}
+  .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:28px;z-index:10}
+  .hud{width:980px;max-width:96%;border-radius:12px;padding:24px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:var(--glow);backdrop-filter: blur(6px);border:1px solid rgba(255,255,255,0.03)}
+  .row{display:flex;align-items:center;gap:18px}
+  .left{flex:1}
+  .badge{background:#ffefcc;color:#8a4b00;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;display:inline-block}
+  h1{font-size: clamp(34px, 7vw, 72px); margin:8px 0 6px; letter-spacing:-2px; line-height:0.95; text-transform:uppercase}
+  .title-glow{
+    background: linear-gradient(90deg, #9be8ff, #baffc9, #ffd1d1);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow: 0 12px 40px rgba(0,183,255,0.06);
+    font-weight:900;
+  }
+  .subtitle{color:var(--muted);margin-bottom:12px}
+  .btns{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+  .btn{padding:10px 14px;border-radius:8px;border:0;font-weight:800;cursor:pointer}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),#36d1ff);color:#031026}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+  .hud-footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:#8ea0b3;font-size:13px}
+  /* target-like crosshair decoration */
+  .cross{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;mix-blend-mode:overlay;
+  }
+  .cross:before,.cross:after{content:"";position:absolute;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent)}
+  .cross:before{width:2px;height:120px;border-radius:2px}
+  .cross:after{height:2px;width:120px;border-radius:2px}
+  /* confetti-ish tracers */
+  .tracer{position:fixed;left:0;top:0;pointer-events:none;z-index:5;mix-blend-mode:screen}
+  /* full-screen takeover dark panel */
+  .takeover{position:fixed;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.72));display:flex;align-items:center;justify-content:center;z-index:20}
+  .dismiss{position:fixed;right:18px;top:18px;background:rgba(255,255,255,0.03);color:#fff;border:0;padding:8px 10px;border-radius:10px;cursor:pointer;font-weight:700;z-index:40}
+  /* small badge disclaimers */
+  .disclaimer{font-size:12px;color:#ffb4b4;background:rgba(255,255,255,0.02);padding:8px 10px;border-radius:999px;display:inline-block}
+  @media (max-width:560px){.row{flex-direction:column;align-items:center}.left{text-align:center}.hud-footer{flex-direction:column;gap:8px}}
+</style>
+</head>
+<body>
+  <div class="takeover" id="takeover">
+    <button id="closeBtn" class="dismiss">Close ×</button>
+
+    <div class="hud" role="main" aria-labelledby="prankTitle">
+      <div class="row" style="align-items:flex-start">
+        <div class="left">
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="badge">DEMO / NOT OFFICIAL</span>
+            <div style="margin-left:auto;color:#7ee7ff;font-weight:800">CS2-Style Prank</div>
+          </div>
+
+          <h1 id="prankTitle"><span class="title-glow">HELLO</span><br /><span style="font-size:0.6em">NOOBS / BOTS</span></h1>
+          <div class="subtitle">Tactical taunt deployed. Press <strong>Taunt</strong> to trigger HUD effects, sound, and tracer bursts. For laughs only — use with friends.</div>
+
+          <div class="btns">
+            <button id="tauntBtn" class="btn primary">Taunt 🔊</button>
+            <button id="smallBtn" class="btn ghost">Mini burst</button>
+            <button id="themeBtn" class="btn ghost">Toggle theme</button>
+            <button id="clearBtn" class="btn ghost">Stop effects</button>
+          </div>
+
+          <div class="hud-footer">
+            <div>Made for fun — Monsieur Sami</div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <div class="disclaimer">Don't use to harass</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right side: fake stats box -->
+        <div style="width:260px;min-width:200px;padding:14px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.03)">
+          <div style="font-weight:800;color:#9be8ff;margin-bottom:6px">PLAYER SCAN</div>
+          <div style="display:flex;justify-content:space-between;color:var(--muted);margin-bottom:6px"><div>Targets:</div><div>4</div></div>
+          <div style="display:flex;justify-content:space-between;color:var(--muted);margin-bottom:6px"><div>Ping:</div><div>28 ms</div></div>
+          <div style="display:flex;justify-content:space-between;color:var(--muted);margin-bottom:6px"><div>Server:</div><div>Private</div></div>
+          <div style="height:8px;background:linear-gradient(90deg,#072033,#0a3a4a);border-radius:6px;margin-top:10px;overflow:hidden"></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:10px">Tip: Use in trusted lobbies only.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cross" aria-hidden="true"></div>
+  </div>
+
+  <div id="tracers" class="tracer"></div>
+
+  <!-- small beep sound (optional). Browsers will require a user click to play. -->
+  <audio id="tauntAudio" preload="auto">
+    <!-- intentionally empty source; optional sound can be added by user -->
+  </audio>
+
+<script>
+  const takeover = document.getElementById('takeover');
+  const tauntBtn = document.getElementById('tauntBtn');
+  const smallBtn = document.getElementById('smallBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const themeBtn = document.getElementById('themeBtn');
+  const closeBtn = document.getElementById('closeBtn');
+  const tracers = document.getElementById('tracers');
+  const audio = document.getElementById('tauntAudio');
+
+  let effects = [];
+  let dark = true;
+
+  function spawnTracer(x,y,clr){
+    const el = document.createElement('div');
+    el.style.position='absolute';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.width = '4px';
+    el.style.height = '4px';
+    el.style.borderRadius = '2px';
+    el.style.background = clr;
+    el.style.opacity = '0.95';
+    el.style.transform = 'translate(-50%,-50%) scale(1)';
+    el.style.willChange = 'transform, opacity';
+    tracers.appendChild(el);
+    const dx = (Math.random()-0.5)*800;
+    const dy = (Math.random()*500)+200;
+    const dur = 700 + Math.random()*900;
+    el.animate([
+      { transform: 'translate(-50%,-50%) scale(1)', opacity:1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(0.6)`, opacity:0.05 }
+    ], { duration: dur, easing: 'cubic-bezier(.2,.9,.2,1)'});
+    setTimeout(()=>el.remove(), dur+60);
+  }
+
+  function doBurst(big=true){
+    // play sound if available
+    if(audio && audio.play && !audio.paused){
+      // if already playing restart
+      audio.currentTime=0;
+      audio.play().catch(()=>{});
+    } else if(audio && audio.play){
+      audio.play().catch(()=>{});
+    }
+
+    // visual bursts from center
+    const cx = window.innerWidth/2;
+    const cy = window.innerHeight/2;
+    const count = big ? 28 : 8;
+    const colors = ['#00b7ff','#7be3a8','#ff9aa2','#ffd86b','#b39cff'];
+    for(let i=0;i<count;i++){
+      setTimeout(()=> spawnTracer(cx + (Math.random()-0.5)*80, cy + (Math.random()-0.5)*80, colors[Math.floor(Math.random()*colors.length)]), i*30);
+    }
+
+    // quick HUD flash messages
+    flashHUD(["NOOB SPOTTED","BOT HUNT","REKT","EZ CLUTCH"][Math.floor(Math.random()*4)]);
+  }
+
+  function flashHUD(text){
+    const b = document.createElement('div');
+    b.textContent = text;
+    Object.assign(b.style,{position:'fixed',left:'50%',top:'20%',transform:'translateX(-50%)',padding:'12px 18px',background:'rgba(255,255,255,0.03)',color:'#fff',borderRadius:'10px',zIndex:60,fontWeight:900,letterSpacing:'1px'});
+    document.body.appendChild(b);
+    b.animate([{opacity:0, transform:'translate(-50%, -8px)'},{opacity:1, transform:'translate(-50%,0px)'},{opacity:0, transform:'translate(-50%, -8px)'}], {duration:1800, easing:'ease'});
+    setTimeout(()=>b.remove(),1800);
+  }
+
+  tauntBtn.addEventListener('click', ()=>{
+    // Big taunt with several bursts
+    doBurst(true);
+    setTimeout(()=>doBurst(true), 700);
+    setTimeout(()=>doBurst(false), 1500);
+  });
+
+  smallBtn.addEventListener('click', ()=> doBurst(false));
+
+  clearBtn.addEventListener('click', ()=>{
+    tracers.innerHTML='';
+    // stop audio
+    if(audio && !audio.paused){ audio.pause(); audio.currentTime = 0;}
+    flashHUD('Effects stopped');
+  });
+
+  themeBtn.addEventListener('click', ()=>{
+    dark = !dark;
+    if(!dark){
+      document.documentElement.style.setProperty('--accent','#ffb86b');
+      document.documentElement.style.setProperty('--accent2','#7ed957');
+      flashHUD('Theme: Sunset');
+    } else {
+      document.documentElement.style.setProperty('--accent','#00b7ff');
+      document.documentElement.style.setProperty('--accent2','#ff6b6b');
+      flashHUD('Theme: Tactical');
+    }
+  });
+
+  closeBtn.addEventListener('click', ()=>{
+    takeover.remove();
+    tracers.innerHTML='';
+    if(audio && !audio.paused){ audio.pause(); audio.currentTime = 0;}
+  });
+
+  // optional: keyboard trigger (T for taunt)
+  document.addEventListener('keydown', (e)=>{
+    if(e.key.toLowerCase()==='t'){ doBurst(true); }
+    if(e.key.toLowerCase()==='m'){ if(audio && audio.paused) audio.play().catch(()=>{}); else { audio.pause(); audio.currentTime=0; } }
+    if(e.key==='Escape'){ takeover.remove(); tracers.innerHTML=''; if(audio && !audio.paused){ audio.pause(); audio.currentTime=0;} }
+  });
+
+  // Attempt gentle auto-play if user interacted earlier (most browsers require gesture)
+  window.addEventListener('click', ()=> {
+    if(audio && audio.play){ audio.play().catch(()=>{}); audio.pause(); audio.currentTime=0; }
+  }, { once:true });
+</script>
+</body>
+</html>
